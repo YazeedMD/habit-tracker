@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Habit Garden</title>
+  <meta name="theme-color" content="#2c8c6b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Habit Garden">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <style>
+    :root {
+      --bg: #f6f3ea;
+      --panel: rgba(255, 252, 245, 0.9);
+      --panel-strong: #fffaf2;
+      --ink: #21302a;
+      --muted: #6d7c74;
+      --line: rgba(33, 48, 42, 0.1);
+      --accent: #2c8c6b;
+      --accent-soft: #9fd6bf;
+      --accent-warm: #efb864;
+      --danger: #b75a4a;
+      --shadow: 0 24px 60px rgba(57, 68, 54, 0.14);
+      --display: "Georgia", "Times New Roman", serif;
+      --ui: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--ui);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(159, 214, 191, 0.33), transparent 26%),
+        radial-gradient(circle at bottom right, rgba(239, 184, 100, 0.22), transparent 26%),
+        linear-gradient(180deg, #fcfaf5 0%, var(--bg) 100%);
+      padding: 1rem;
+    }
+
+    .shell {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 1.1rem;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero {
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-bottom: 0.8rem;
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: var(--display);
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(2.3rem, 5vw, 4.4rem);
+      line-height: 0.95;
+      margin-bottom: 0.8rem;
+    }
+
+    .lede {
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 60ch;
+      margin: 0;
+    }
+
+    .hero-stats {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 1rem;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.72rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 1.1rem;
+    }
+
+    .sidebar,
+    .tracker {
+      padding: 1.3rem;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-head span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    form {
+      display: grid;
+      gap: 0.85rem;
+      margin-bottom: 1.4rem;
+    }
+
+    label {
+      display: grid;
+      gap: 0.35rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    input,
+    select,
+    button {
+      font: inherit;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--ink);
+    }
+
+    .button-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 0.9rem 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #46ac88);
+      color: white;
+      box-shadow: 0 12px 24px rgba(44, 140, 107, 0.24);
+    }
+
+    .secondary {
+      background: rgba(33, 48, 42, 0.08);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .habit-list {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .habit-item {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 0.95rem;
+      background: rgba(255, 255, 255, 0.62);
+      cursor: pointer;
+      transition: border-color 150ms ease, transform 150ms ease, background 150ms ease;
+    }
+
+    .habit-item.active {
+      border-color: rgba(44, 140, 107, 0.5);
+      background: rgba(159, 214, 191, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .habit-name-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 0.3rem;
+    }
+
+    .habit-meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .pill {
+      padding: 0.35rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      background: rgba(44, 140, 107, 0.12);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .tracker-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .calendar {
+      display: grid;
+      gap: 0.55rem;
+    }
+
+    .weekday-row,
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+
+    .weekday,
+    .day {
+      border-radius: 18px;
+      text-align: center;
+    }
+
+    .weekday {
+      padding: 0.45rem 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .day {
+      min-height: 88px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid var(--line);
+      padding: 0.7rem 0.45rem;
+      display: grid;
+      align-content: space-between;
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+
+    .day.clickable {
+      cursor: pointer;
+    }
+
+    .day.clickable:hover {
+      transform: translateY(-2px);
+    }
+
+    .day.completed {
+      background: linear-gradient(180deg, rgba(159, 214, 191, 0.55), rgba(159, 214, 191, 0.22));
+      border-color: rgba(44, 140, 107, 0.35);
+    }
+
+    .day.today {
+      outline: 2px solid rgba(239, 184, 100, 0.6);
+      outline-offset: -2px;
+    }
+
+    .day.outside {
+      opacity: 0.42;
+    }
+
+    .day-num {
+      font-weight: 800;
+      justify-self: start;
+    }
+
+    .day-mark {
+      justify-self: end;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(44, 140, 107, 0.18);
+    }
+
+    .day.completed .day-mark {
+      background: var(--accent);
+    }
+
+    .empty-state {
+      padding: 2rem;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px dashed rgba(33, 48, 42, 0.18);
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .tracker-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+      color: var(--muted);
+    }
+
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 1rem 1.2rem;
+      background: rgba(159, 214, 191, 0.18);
+      border-top: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .install-banner.show {
+      display: flex;
+    }
+
+    .inline-actions {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .tiny {
+      padding: 0.55rem 0.8rem;
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 960px) {
+      .hero,
+      .main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero,
+      .sidebar,
+      .tracker {
+        padding: 1rem;
+      }
+
+      .day {
+        min-height: 74px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="panel hero">
+      <div>
+        <div class="eyebrow">Personal Habit Tracker</div>
+        <h1>Habit Garden</h1>
+        <p class="lede">
+          Build small routines, keep a clean visual streak calendar, and track your consistency without turning your life into a spreadsheet.
+        </p>
+      </div>
+      <div class="hero-stats">
+        <article class="stat">
+          <div class="stat-label">Habits</div>
+          <div class="stat-value" id="habitCount">0</div>
+        </article>
+        <article class="stat">
+          <div class="stat-label">Best Streak</div>
+          <div class="stat-value" id="bestStreak">0 days</div>
+        </article>
+        <article class="stat">
+          <div class="stat-label">Completed Today</div>
+          <div class="stat-value" id="doneToday">0</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="main">
+      <aside class="panel sidebar">
+        <div class="section-head">
+          <h2>Add Habit</h2>
+          <span>Saved locally in your browser</span>
+        </div>
+
+        <form id="habitForm">
+          <label>
+            Habit name
+            <input id="habitName" name="habitName" type="text" placeholder="Drink water" maxlength="40" required>
+          </label>
+
+          <label>
+            Theme
+            <select id="habitTheme" name="habitTheme">
+              <option value="#2c8c6b">Forest</option>
+              <option value="#d17a3b">Amber</option>
+              <option value="#b75a4a">Rosewood</option>
+              <option value="#5b7fc7">Sky</option>
+              <option value="#7b5fb7">Lavender</option>
+            </select>
+          </label>
+
+          <div class="button-row">
+            <button class="primary" type="submit">Add habit</button>
+            <button class="secondary" type="button" id="seedHabits">Load sample habits</button>
+          </div>
+        </form>
+
+        <div class="section-head">
+          <h3>Your Habits</h3>
+          <span>Pick one to mark days</span>
+        </div>
+
+        <div class="habit-list" id="habitList"></div>
+      </aside>
+
+      <section class="panel tracker">
+        <div class="tracker-head">
+          <div>
+            <div class="eyebrow" id="calendarEyebrow">No habit selected</div>
+            <h2 id="calendarTitle">Choose a habit to start tracking</h2>
+          </div>
+          <div class="inline-actions">
+            <button class="secondary tiny" type="button" id="prevMonth">Previous</button>
+            <button class="secondary tiny" type="button" id="nextMonth">Next</button>
+          </div>
+        </div>
+
+        <div id="calendarRoot"></div>
+
+        <div class="tracker-footer" id="trackerFooter"></div>
+      </section>
+    </section>
+
+    <section class="panel install-banner" id="installBanner">
+      <div>
+        <strong>Install on phone</strong>
+        <div style="color: var(--muted); margin-top: 0.25rem;">
+          On supported browsers, you can add Habit Garden to your home screen and use it offline.
+        </div>
+      </div>
+      <div class="inline-actions">
+        <button class="primary tiny" type="button" id="installButton">Install app</button>
+        <button class="secondary tiny" type="button" id="dismissInstall">Dismiss</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "habit-garden-state-v1";
+    const weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const today = new Date();
+    const todayKey = toDateKey(today);
+
+    let state = loadState();
+    let selectedHabitId = state.habits[0]?.id ?? null;
+    let deferredInstallPrompt = null;
+    let visibleMonth = {
+      year: today.getFullYear(),
+      month: today.getMonth()
+    };
+
+    const habitForm = document.getElementById("habitForm");
+    const habitNameInput = document.getElementById("habitName");
+    const habitThemeInput = document.getElementById("habitTheme");
+    const habitList = document.getElementById("habitList");
+    const calendarRoot = document.getElementById("calendarRoot");
+    const calendarEyebrow = document.getElementById("calendarEyebrow");
+    const calendarTitle = document.getElementById("calendarTitle");
+    const trackerFooter = document.getElementById("trackerFooter");
+    const installBanner = document.getElementById("installBanner");
+    const installButton = document.getElementById("installButton");
+    const dismissInstall = document.getElementById("dismissInstall");
+
+    function toDateKey(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { habits: [] };
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.habits)) return { habits: [] };
+        return parsed;
+      } catch {
+        return { habits: [] };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function createHabit(name, color) {
+      return {
+        id: crypto.randomUUID(),
+        name,
+        color,
+        createdAt: todayKey,
+        completions: {}
+      };
+    }
+
+    function getSelectedHabit() {
+      return state.habits.find((habit) => habit.id === selectedHabitId) ?? null;
+    }
+
+    function getMonthLabel(year, month) {
+      return new Date(year, month, 1).toLocaleDateString(undefined, {
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    function getHabitStats(habit) {
+      const completedDays = Object.keys(habit.completions).filter((key) => habit.completions[key]).sort();
+      let best = 0;
+      let current = 0;
+      let previousDate = null;
+
+      completedDays.forEach((dateKey) => {
+        const currentDate = new Date(dateKey + "T00:00:00");
+        if (!previousDate) {
+          current = 1;
+        } else {
+          const diff = Math.round((currentDate - previousDate) / 86400000);
+          current = diff === 1 ? current + 1 : 1;
+        }
+        best = Math.max(best, current);
+        previousDate = currentDate;
+      });
+
+      let streak = 0;
+      let cursor = new Date();
+      while (habit.completions[toDateKey(cursor)]) {
+        streak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      return {
+        total: completedDays.length,
+        best,
+        streak
+      };
+    }
+
+    function renderSummary() {
+      const bestStreak = state.habits.reduce((max, habit) => Math.max(max, getHabitStats(habit).best), 0);
+      const doneToday = state.habits.filter((habit) => habit.completions[todayKey]).length;
+
+      document.getElementById("habitCount").textContent = String(state.habits.length);
+      document.getElementById("bestStreak").textContent = `${bestStreak} day${bestStreak === 1 ? "" : "s"}`;
+      document.getElementById("doneToday").textContent = String(doneToday);
+    }
+
+    function renderHabitList() {
+      habitList.innerHTML = "";
+
+      if (!state.habits.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "No habits yet. Add one on the left, or load sample habits to see the calendar come alive.";
+        habitList.appendChild(empty);
+        return;
+      }
+
+      state.habits.forEach((habit) => {
+        const stats = getHabitStats(habit);
+        const item = document.createElement("article");
+        item.className = "habit-item" + (habit.id === selectedHabitId ? " active" : "");
+        item.style.borderLeft = `6px solid ${habit.color}`;
+        item.innerHTML = `
+          <div class="habit-name-row">
+            <strong>${escapeHtml(habit.name)}</strong>
+            <span class="pill">${stats.streak} day streak</span>
+          </div>
+          <div class="habit-meta">${stats.total} completions • best streak ${stats.best}</div>
+          <div class="inline-actions" style="margin-top:0.7rem;">
+            <button class="secondary tiny" type="button" data-action="select">Open</button>
+            <button class="secondary tiny" type="button" data-action="toggle-today">Toggle today</button>
+            <button class="secondary tiny" type="button" data-action="delete">Delete</button>
+          </div>
+        `;
+
+        item.addEventListener("click", () => {
+          selectedHabitId = habit.id;
+          renderAll();
+        });
+
+        item.querySelector('[data-action="select"]').addEventListener("click", (event) => {
+          event.stopPropagation();
+          selectedHabitId = habit.id;
+          renderAll();
+        });
+
+        item.querySelector('[data-action="toggle-today"]').addEventListener("click", (event) => {
+          event.stopPropagation();
+          toggleCompletion(habit.id, todayKey);
+        });
+
+        item.querySelector('[data-action="delete"]').addEventListener("click", (event) => {
+          event.stopPropagation();
+          state.habits = state.habits.filter((entry) => entry.id !== habit.id);
+          if (selectedHabitId === habit.id) {
+            selectedHabitId = state.habits[0]?.id ?? null;
+          }
+          saveState();
+          renderAll();
+        });
+
+        habitList.appendChild(item);
+      });
+    }
+
+    function renderCalendar() {
+      const habit = getSelectedHabit();
+      calendarRoot.innerHTML = "";
+      trackerFooter.innerHTML = "";
+
+      if (!habit) {
+        calendarEyebrow.textContent = "No habit selected";
+        calendarTitle.textContent = "Choose a habit to start tracking";
+
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "Select a habit from the list or add a new one. Then click calendar days to mark your progress.";
+        calendarRoot.appendChild(empty);
+        return;
+      }
+
+      const stats = getHabitStats(habit);
+      const monthLabel = getMonthLabel(visibleMonth.year, visibleMonth.month);
+      calendarEyebrow.textContent = monthLabel;
+      calendarTitle.textContent = habit.name;
+      calendarTitle.style.color = habit.color;
+
+      const calendar = document.createElement("div");
+      calendar.className = "calendar";
+
+      const weekdayRow = document.createElement("div");
+      weekdayRow.className = "weekday-row";
+      weekdayLabels.forEach((label) => {
+        const el = document.createElement("div");
+        el.className = "weekday";
+        el.textContent = label;
+        weekdayRow.appendChild(el);
+      });
+      calendar.appendChild(weekdayRow);
+
+      const grid = document.createElement("div");
+      grid.className = "days-grid";
+
+      const firstDay = new Date(visibleMonth.year, visibleMonth.month, 1);
+      const startOffset = firstDay.getDay();
+      const gridStart = new Date(firstDay);
+      gridStart.setDate(firstDay.getDate() - startOffset);
+
+      for (let i = 0; i < 42; i += 1) {
+        const date = new Date(gridStart);
+        date.setDate(gridStart.getDate() + i);
+        const dateKey = toDateKey(date);
+        const inMonth = date.getMonth() === visibleMonth.month;
+        const isCompleted = Boolean(habit.completions[dateKey]);
+        const isToday = dateKey === todayKey;
+
+        const day = document.createElement("button");
+        day.type = "button";
+        day.className = "day clickable";
+        if (!inMonth) day.classList.add("outside");
+        if (isCompleted) day.classList.add("completed");
+        if (isToday) day.classList.add("today");
+        day.innerHTML = `
+          <span class="day-num">${date.getDate()}</span>
+          <span class="day-mark"></span>
+        `;
+        day.addEventListener("click", () => toggleCompletion(habit.id, dateKey));
+        if (isCompleted) {
+          day.style.borderColor = habit.color;
+          day.style.background = `linear-gradient(180deg, ${hexToRgba(habit.color, 0.35)}, ${hexToRgba(habit.color, 0.18)})`;
+        }
+        grid.appendChild(day);
+      }
+
+      calendar.appendChild(grid);
+      calendarRoot.appendChild(calendar);
+
+      trackerFooter.innerHTML = `
+        <span>Current streak: <strong>${stats.streak} day${stats.streak === 1 ? "" : "s"}</strong></span>
+        <span>Best streak: <strong>${stats.best} day${stats.best === 1 ? "" : "s"}</strong></span>
+        <span>Total completions: <strong>${stats.total}</strong></span>
+      `;
+    }
+
+    function toggleCompletion(habitId, dateKey) {
+      const habit = state.habits.find((entry) => entry.id === habitId);
+      if (!habit) return;
+      if (habit.completions[dateKey]) {
+        delete habit.completions[dateKey];
+      } else {
+        habit.completions[dateKey] = true;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderHabitList();
+      renderCalendar();
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace("#", "");
+      const bigint = Number.parseInt(clean, 16);
+      const r = (bigint >> 16) & 255;
+      const g = (bigint >> 8) & 255;
+      const b = bigint & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function escapeHtml(value) {
+      return value
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    habitForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = habitNameInput.value.trim();
+      if (!name) return;
+
+      const habit = createHabit(name, habitThemeInput.value);
+      state.habits.unshift(habit);
+      selectedHabitId = habit.id;
+      habitForm.reset();
+      habitThemeInput.value = "#2c8c6b";
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("seedHabits").addEventListener("click", () => {
+      if (state.habits.length) return;
+
+      const samples = [
+        createHabit("Morning walk", "#2c8c6b"),
+        createHabit("Read 20 minutes", "#d17a3b"),
+        createHabit("Practice piano", "#5b7fc7")
+      ];
+
+      samples[0].completions[todayKey] = true;
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      samples[0].completions[toDateKey(yesterday)] = true;
+      samples[1].completions[toDateKey(yesterday)] = true;
+
+      state.habits = samples;
+      selectedHabitId = samples[0].id;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("prevMonth").addEventListener("click", () => {
+      visibleMonth.month -= 1;
+      if (visibleMonth.month < 0) {
+        visibleMonth.month = 11;
+        visibleMonth.year -= 1;
+      }
+      renderCalendar();
+    });
+
+    document.getElementById("nextMonth").addEventListener("click", () => {
+      visibleMonth.month += 1;
+      if (visibleMonth.month > 11) {
+        visibleMonth.month = 0;
+        visibleMonth.year += 1;
+      }
+      renderCalendar();
+    });
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      installBanner.classList.add("show");
+    });
+
+    installButton.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installBanner.classList.remove("show");
+    });
+
+    dismissInstall.addEventListener("click", () => {
+      installBanner.classList.remove("show");
+    });
+
+    if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
