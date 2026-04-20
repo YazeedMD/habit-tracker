@@ -1,860 +1,694 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Habit Garden</title>
-  <meta name="theme-color" content="#2c8c6b">
+  <meta name="theme-color" content="#2f8a6e">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Habit Garden">
-  <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
   <style>
-    :root {
-      --bg: #f6f3ea;
-      --panel: rgba(255, 252, 245, 0.9);
-      --panel-strong: #fffaf2;
-      --ink: #21302a;
-      --muted: #6d7c74;
-      --line: rgba(33, 48, 42, 0.1);
-      --accent: #2c8c6b;
-      --accent-soft: #9fd6bf;
-      --accent-warm: #efb864;
-      --danger: #b75a4a;
-      --shadow: 0 24px 60px rgba(57, 68, 54, 0.14);
-      --display: "Georgia", "Times New Roman", serif;
-      --ui: "Trebuchet MS", "Segoe UI", sans-serif;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: var(--ui);
-      color: var(--ink);
-      background:
-        radial-gradient(circle at top left, rgba(159, 214, 191, 0.33), transparent 26%),
-        radial-gradient(circle at bottom right, rgba(239, 184, 100, 0.22), transparent 26%),
-        linear-gradient(180deg, #fcfaf5 0%, var(--bg) 100%);
-      padding: 1rem;
-    }
-
-    .shell {
-      width: min(1180px, 100%);
-      margin: 0 auto;
-      display: grid;
-      gap: 1.1rem;
-    }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 28px;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(12px);
-    }
-
-    .hero {
-      padding: 1.5rem;
-      display: grid;
-      grid-template-columns: 1.3fr 0.7fr;
-      gap: 1rem;
-      align-items: center;
-    }
-
-    .eyebrow {
-      text-transform: uppercase;
-      letter-spacing: 0.18em;
-      font-size: 0.75rem;
-      color: var(--accent);
-      margin-bottom: 0.8rem;
-    }
-
-    h1,
-    h2,
-    h3 {
-      font-family: var(--display);
-      margin: 0;
-    }
-
-    h1 {
-      font-size: clamp(2.3rem, 5vw, 4.4rem);
-      line-height: 0.95;
-      margin-bottom: 0.8rem;
-    }
-
-    .lede {
-      color: var(--muted);
-      line-height: 1.65;
-      max-width: 60ch;
-      margin: 0;
-    }
-
-    .hero-stats {
-      display: grid;
-      gap: 0.75rem;
-    }
-
-    .stat {
-      background: rgba(255, 255, 255, 0.58);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 1rem;
-    }
-
-    .stat-label {
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      font-size: 0.72rem;
-      margin-bottom: 0.35rem;
-    }
-
-    .stat-value {
-      font-size: 1.8rem;
-      font-weight: 800;
-    }
-
-    .main {
-      display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 1.1rem;
-    }
-
-    .sidebar,
-    .tracker {
-      padding: 1.3rem;
-    }
-
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: end;
-      gap: 1rem;
-      margin-bottom: 1rem;
-    }
-
-    .section-head span {
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    form {
-      display: grid;
-      gap: 0.85rem;
-      margin-bottom: 1.4rem;
-    }
-
-    label {
-      display: grid;
-      gap: 0.35rem;
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-
-    input,
-    select,
-    button {
-      font: inherit;
-    }
-
-    input,
-    select {
-      width: 100%;
-      padding: 0.9rem 1rem;
-      border-radius: 16px;
-      border: 1px solid var(--line);
-      background: white;
-      color: var(--ink);
-    }
-
-    .button-row {
-      display: flex;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-
-    button {
-      border: 0;
-      border-radius: 999px;
-      padding: 0.9rem 1.15rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
-    }
-
-    button:hover {
-      transform: translateY(-2px);
-    }
-
-    .primary {
-      background: linear-gradient(135deg, var(--accent), #46ac88);
-      color: white;
-      box-shadow: 0 12px 24px rgba(44, 140, 107, 0.24);
-    }
-
-    .secondary {
-      background: rgba(33, 48, 42, 0.08);
-      color: var(--ink);
-      border: 1px solid var(--line);
-    }
-
-    .habit-list {
-      display: grid;
-      gap: 0.75rem;
-    }
-
-    .habit-item {
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 0.95rem;
-      background: rgba(255, 255, 255, 0.62);
-      cursor: pointer;
-      transition: border-color 150ms ease, transform 150ms ease, background 150ms ease;
-    }
-
-    .habit-item.active {
-      border-color: rgba(44, 140, 107, 0.5);
-      background: rgba(159, 214, 191, 0.2);
-      transform: translateY(-1px);
-    }
-
-    .habit-name-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 0.75rem;
-      align-items: center;
-      margin-bottom: 0.3rem;
-    }
-
-    .habit-meta {
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .pill {
-      padding: 0.35rem 0.6rem;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      background: rgba(44, 140, 107, 0.12);
-      color: var(--accent);
-      white-space: nowrap;
-    }
-
-    .tracker-head {
-      display: flex;
-      justify-content: space-between;
-      gap: 1rem;
-      align-items: center;
-      flex-wrap: wrap;
-      margin-bottom: 1rem;
-    }
-
-    .calendar {
-      display: grid;
-      gap: 0.55rem;
-    }
-
-    .weekday-row,
-    .days-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 0.55rem;
-    }
-
-    .weekday,
-    .day {
-      border-radius: 18px;
-      text-align: center;
-    }
-
-    .weekday {
-      padding: 0.45rem 0;
-      color: var(--muted);
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-    }
-
-    .day {
-      min-height: 88px;
-      background: rgba(255, 255, 255, 0.7);
-      border: 1px solid var(--line);
-      padding: 0.7rem 0.45rem;
-      display: grid;
-      align-content: space-between;
-      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
-    }
-
-    .day.clickable {
-      cursor: pointer;
-    }
-
-    .day.clickable:hover {
-      transform: translateY(-2px);
-    }
-
-    .day.completed {
-      background: linear-gradient(180deg, rgba(159, 214, 191, 0.55), rgba(159, 214, 191, 0.22));
-      border-color: rgba(44, 140, 107, 0.35);
-    }
-
-    .day.today {
-      outline: 2px solid rgba(239, 184, 100, 0.6);
-      outline-offset: -2px;
-    }
-
-    .day.outside {
-      opacity: 0.42;
-    }
-
-    .day-num {
-      font-weight: 800;
-      justify-self: start;
-    }
-
-    .day-mark {
-      justify-self: end;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: rgba(44, 140, 107, 0.18);
-    }
-
-    .day.completed .day-mark {
-      background: var(--accent);
-    }
-
-    .empty-state {
-      padding: 2rem;
-      border-radius: 24px;
-      background: rgba(255, 255, 255, 0.6);
-      border: 1px dashed rgba(33, 48, 42, 0.18);
-      color: var(--muted);
-      line-height: 1.7;
-    }
-
-    .tracker-footer {
-      display: flex;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-      margin-top: 1rem;
-      color: var(--muted);
-    }
-
-    .install-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-      padding: 1rem 1.2rem;
-      background: rgba(159, 214, 191, 0.18);
-      border-top: 1px solid var(--line);
-      color: var(--ink);
-    }
-
-    .install-banner.show {
-      display: flex;
-    }
-
-    .inline-actions {
-      display: flex;
-      gap: 0.55rem;
-      flex-wrap: wrap;
-    }
-
-    .tiny {
-      padding: 0.55rem 0.8rem;
-      font-size: 0.84rem;
-    }
-
-    @media (max-width: 960px) {
-      .hero,
-      .main {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .hero,
-      .sidebar,
-      .tracker {
-        padding: 1rem;
-      }
-
-      .day {
-        min-height: 74px;
-      }
-    }
+    :root{--bg:#f5f1e8;--card:rgba(255,250,243,.92);--strong:#fffaf3;--ink:#22322f;--muted:#6d7d78;--line:rgba(34,50,47,.1);--green:#2f8a6e;--green-soft:#bee1d2;--blue:#567bc8;--blue-soft:#cad8f6;--amber:#d99545;--amber-soft:#f1d6ad;--shadow:0 18px 50px rgba(67,77,62,.14);--display:Georgia,serif;--ui:"Trebuchet MS","Segoe UI",sans-serif}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;min-height:100vh;font-family:var(--ui);color:var(--ink);background:radial-gradient(circle at top left,rgba(190,226,210,.48),transparent 24%),radial-gradient(circle at bottom right,rgba(241,214,173,.3),transparent 24%),linear-gradient(180deg,#fcfaf6,#f5f1e8);padding:calc(12px + env(safe-area-inset-top)) 12px calc(88px + env(safe-area-inset-bottom))}body.lock{overflow:hidden}button,input,select{font:inherit}
+    .app{max-width:740px;margin:0 auto}.screen{display:none;gap:12px}.screen.active{display:grid}.card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:16px;position:relative;overflow:hidden}.card::before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,rgba(255,255,255,.24),transparent 42%);pointer-events:none}
+    .eyebrow{margin:0 0 8px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--green)}h1,h2,h3{margin:0;font-family:var(--display)}h1{font-size:clamp(32px,9vw,52px);line-height:.94}h2{font-size:28px}h3{font-size:22px}.muted{color:var(--muted);line-height:1.55}
+    .head,.actions,.history-grid,.sheet-actions{display:flex;gap:10px;flex-wrap:wrap}.head{justify-content:space-between;align-items:flex-start}.pill{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:999px;background:rgba(47,138,110,.12);border:1px solid rgba(47,138,110,.14);color:var(--green);font-size:13px;font-weight:700}
+    .hero .muted{margin:8px 0 0}.hero-summary{font-size:15px}.habit-card{display:grid;gap:12px;padding:16px;border-radius:24px;border:1px solid var(--line);background:rgba(255,255,255,.7)}.habit-card.sleep{border-left:7px solid var(--blue)}.habit-card.water{border-left:7px solid var(--green)}.habit-card.move{border-left:7px solid var(--amber)}
+    .habit-main{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.habit-progress{font-size:28px;font-weight:800;line-height:1}.habit-sub{font-size:15px;color:var(--muted);margin-top:4px}.bar{height:10px;border-radius:999px;background:rgba(34,50,47,.08);overflow:hidden}.fill{height:100%;width:0;border-radius:inherit;transition:width .25s ease}.fill.sleep{background:linear-gradient(90deg,var(--blue),var(--blue-soft))}.fill.water{background:linear-gradient(90deg,var(--green),var(--green-soft))}.fill.move{background:linear-gradient(90deg,var(--amber),var(--amber-soft))}
+    button{border:0;border-radius:999px;padding:12px 14px;font-weight:700;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}button:active{transform:scale(.98)}button.primary{background:linear-gradient(135deg,var(--green),#49ac8a);color:#fff;box-shadow:0 10px 24px rgba(47,138,110,.24)}button.secondary,button.chip,button.nav-btn,button.tone{background:rgba(34,50,47,.07);color:var(--ink);border:1px solid var(--line)}button.subtle{padding:10px 12px;background:transparent;color:var(--muted)}.actions{display:grid;grid-template-columns:1.15fr .85fr;gap:10px}.actions.two{grid-template-columns:1fr 1fr}
+    .micro{font-size:14px;color:var(--muted)}.garden-wrap,.zones,.settings-list,.sheet-grid{display:grid;gap:12px}.zone{display:grid;gap:12px;padding:16px;border-radius:24px;border:1px solid var(--line);background:rgba(255,255,255,.62)}.zone.sleep{background:linear-gradient(180deg,rgba(202,216,246,.78),rgba(255,255,255,.7))}.zone.water{background:linear-gradient(180deg,rgba(190,225,210,.8),rgba(255,255,255,.7))}.zone.move{background:linear-gradient(180deg,rgba(242,216,177,.82),rgba(255,255,255,.7))}
+    .zone-scene{position:relative;height:120px;border-radius:20px;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.45);overflow:hidden}.zone-scene .ground,.zone-scene .waterline,.zone-scene .sky{position:absolute;left:0;right:0}.zone-scene .sky{top:0;height:54%;background:linear-gradient(180deg,rgba(255,255,255,.46),transparent)}.zone-scene .ground{bottom:0;height:34%;background:rgba(58,117,84,.22)}.zone-scene .waterline{bottom:0;height:28%;background:rgba(86,123,200,.18)}
+    .sprite{position:absolute;opacity:.25;transition:transform .35s ease,opacity .35s ease}.leaf{width:16px;height:30px;border-radius:50% 50% 50% 0;background:linear-gradient(180deg,#67ab7d,#2f8a6e);transform:rotate(-42deg);bottom:10px}.drop{width:14px;height:20px;border-radius:50% 50% 58% 58%;background:linear-gradient(180deg,#6eb6ea,#567bc8);transform:rotate(18deg);bottom:12px}.star{width:7px;height:7px;border-radius:50%;background:#fff1c0;box-shadow:0 0 10px rgba(255,241,192,.75);top:16px}
+    .zone-burst{animation:burst .6s ease}.ring{--p:0;--c:var(--green);display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(34,50,47,.08) 0);position:relative}.ring::after{content:"";position:absolute;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.9);border:1px solid var(--line)}.ring strong{position:relative;z-index:1;font-size:13px}
+    .history-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.day{padding:10px 6px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.68);text-align:center}.day strong{display:block;margin:4px 0;font-size:14px}.dots{display:flex;justify-content:center;gap:4px}.dot{width:9px;height:9px;border-radius:50%;background:rgba(34,50,47,.12)}.dot.on.sleep{background:var(--blue)}.dot.on.water{background:var(--green)}.dot.on.move{background:var(--amber)}
+    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mini{padding:12px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.65)}.label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}.value{font-size:22px;font-weight:800}
+    .setting-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px;border-radius:18px;background:rgba(255,255,255,.66);border:1px solid var(--line)}.setting-copy{display:grid;gap:4px}.setting-copy strong{font-size:16px}.tone-row{display:flex;gap:8px;flex-wrap:wrap}.tone.active{background:rgba(47,138,110,.14);color:var(--green)}
+    .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,16px);padding:11px 14px;border-radius:999px;background:rgba(34,50,47,.92);color:#fff;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:25}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .bottom-nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px;border-radius:22px;background:rgba(255,250,243,.96);border:1px solid var(--line);box-shadow:var(--shadow);z-index:12}.nav-btn{display:grid;gap:3px;place-items:center;padding:10px 6px;font-size:12px;color:var(--muted)}.nav-btn.active{background:rgba(47,138,110,.14);color:var(--green)}
+    .overlay{position:fixed;inset:0;background:rgba(22,26,24,.45);backdrop-filter:blur(8px);display:none;align-items:end;justify-content:center;padding:12px;z-index:20}.overlay.show{display:flex}.sheet{width:min(100%,720px);max-height:92vh;overflow:auto;background:var(--strong);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:16px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:grid;gap:5px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink)}.install{display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.install.show{display:flex}
+    @keyframes burst{0%{transform:scale(1)}50%{transform:scale(1.015)}100%{transform:scale(1)}}@media (max-width:560px){.actions,.actions.two,.grid2,.stat-grid{grid-template-columns:1fr}.history-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.habit-progress{font-size:24px}}
   </style>
 </head>
 <body>
-  <main class="shell">
-    <section class="panel hero">
-      <div>
-        <div class="eyebrow">Personal Habit Tracker</div>
-        <h1>Habit Garden</h1>
-        <p class="lede">
-          Build small routines, keep a clean visual streak calendar, and track your consistency without turning your life into a spreadsheet.
-        </p>
-      </div>
-      <div class="hero-stats">
-        <article class="stat">
-          <div class="stat-label">Habits</div>
-          <div class="stat-value" id="habitCount">0</div>
-        </article>
-        <article class="stat">
-          <div class="stat-label">Best Streak</div>
-          <div class="stat-value" id="bestStreak">0 days</div>
-        </article>
-        <article class="stat">
-          <div class="stat-label">Completed Today</div>
-          <div class="stat-value" id="doneToday">0</div>
-        </article>
-      </div>
+  <div class="overlay" id="sheetOverlay">
+    <section class="sheet" id="sheet"></section>
+  </div>
+
+  <main class="app">
+    <section class="screen active" data-screen="today">
+      <article class="card hero">
+        <p class="eyebrow" id="greetingText">Today</p>
+        <div class="head">
+          <div>
+            <h1 id="titleText">Habit Garden</h1>
+            <p class="muted hero-summary" id="summaryText">0 of 3 habits active today.</p>
+          </div>
+          <div class="pill" id="nextReminder">Next reminder: none</div>
+        </div>
+      </article>
+
+      <article class="habit-card sleep">
+        <div class="habit-main">
+          <div>
+            <h3>Sleep</h3>
+            <div class="habit-sub" id="sleepSub">10:30 PM to 7:00 AM</div>
+          </div>
+          <div class="pill" id="sleepBadge">Tonight pending</div>
+        </div>
+        <div class="habit-progress" id="sleepMainValue">Pending</div>
+        <div class="bar"><div class="fill sleep" id="sleepFill"></div></div>
+        <div class="micro">A steady bedtime supports the whole garden.</div>
+        <div class="actions two">
+          <button class="primary" id="sleepPrimary" type="button">Confirm sleep</button>
+          <button class="secondary" id="sleepMore" type="button">Adjust</button>
+        </div>
+      </article>
+
+      <article class="habit-card water">
+        <div class="habit-main">
+          <div>
+            <h3>Hydration</h3>
+            <div class="habit-sub">A quick water check-in helps.</div>
+          </div>
+          <div class="pill" id="waterBadge">Not checked in yet</div>
+        </div>
+        <div class="habit-progress" id="waterMainValue">Not checked in yet</div>
+        <div class="bar"><div class="fill water" id="waterFill"></div></div>
+        <div class="actions">
+          <button class="primary" id="waterCheckIn" type="button">I had water</button>
+          <button class="secondary" id="waterMore" type="button">More</button>
+        </div>
+        <div class="micro" id="waterMeta">Goal tracking is optional detail.</div>
+      </article>
+
+      <article class="habit-card move">
+        <div class="habit-main">
+          <div>
+            <h3>Movement</h3>
+            <div class="habit-sub">A little movement goes a long way.</div>
+          </div>
+          <div class="pill" id="moveBadge">Not completed yet</div>
+        </div>
+        <div class="habit-progress" id="moveMainValue">Have you done 30 minutes of physical activity today?</div>
+        <div class="bar"><div class="fill move" id="moveFill"></div></div>
+        <div class="actions">
+          <button class="primary" id="moveCheckIn" type="button">Yes, I did</button>
+          <button class="secondary" id="moveMore" type="button">More</button>
+        </div>
+        <div class="micro" id="moveMeta">A short walk still counts toward your 30 minutes.</div>
+      </article>
     </section>
 
-    <section class="main">
-      <aside class="panel sidebar">
-        <div class="section-head">
-          <h2>Add Habit</h2>
-          <span>Saved locally in your browser</span>
-        </div>
-
-        <form id="habitForm">
-          <label>
-            Habit name
-            <input id="habitName" name="habitName" type="text" placeholder="Drink water" maxlength="40" required>
-          </label>
-
-          <label>
-            Theme
-            <select id="habitTheme" name="habitTheme">
-              <option value="#2c8c6b">Forest</option>
-              <option value="#d17a3b">Amber</option>
-              <option value="#b75a4a">Rosewood</option>
-              <option value="#5b7fc7">Sky</option>
-              <option value="#7b5fb7">Lavender</option>
-            </select>
-          </label>
-
-          <div class="button-row">
-            <button class="primary" type="submit">Add habit</button>
-            <button class="secondary" type="button" id="seedHabits">Load sample habits</button>
+    <section class="screen" data-screen="garden">
+      <article class="card">
+        <p class="eyebrow">Garden</p>
+        <h2>Your living progress</h2>
+        <p class="muted">Consistency makes each zone brighter, fuller, and more alive.</p>
+        <div class="pill" id="gardenHealthPill" style="margin-top:12px">Overall garden health: 0%</div>
+      </article>
+      <section class="garden-wrap">
+        <article class="zone sleep">
+          <div class="head">
+            <div><strong>Sleep Garden</strong><div class="muted" id="sleepMood">Quiet</div></div>
+            <div class="ring" id="sleepRing" style="--c:var(--blue)"><strong>0%</strong></div>
           </div>
-        </form>
-
-        <div class="section-head">
-          <h3>Your Habits</h3>
-          <span>Pick one to mark days</span>
-        </div>
-
-        <div class="habit-list" id="habitList"></div>
-      </aside>
-
-      <section class="panel tracker">
-        <div class="tracker-head">
-          <div>
-            <div class="eyebrow" id="calendarEyebrow">No habit selected</div>
-            <h2 id="calendarTitle">Choose a habit to start tracking</h2>
+          <div class="zone-scene" id="sleepScene"><div class="sky"></div><div class="ground"></div></div>
+        </article>
+        <article class="zone water">
+          <div class="head">
+            <div><strong>Water Garden</strong><div class="muted" id="waterMood">Quiet</div></div>
+            <div class="ring" id="waterRing" style="--c:var(--green)"><strong>0%</strong></div>
           </div>
-          <div class="inline-actions">
-            <button class="secondary tiny" type="button" id="prevMonth">Previous</button>
-            <button class="secondary tiny" type="button" id="nextMonth">Next</button>
+          <div class="zone-scene" id="waterScene"><div class="sky"></div><div class="waterline"></div></div>
+        </article>
+        <article class="zone move">
+          <div class="head">
+            <div><strong>Movement Garden</strong><div class="muted" id="moveMood">Quiet</div></div>
+            <div class="ring" id="moveRing" style="--c:var(--amber)"><strong>0%</strong></div>
           </div>
-        </div>
-
-        <div id="calendarRoot"></div>
-
-        <div class="tracker-footer" id="trackerFooter"></div>
+          <div class="zone-scene" id="moveScene"><div class="sky"></div><div class="ground"></div></div>
+        </article>
       </section>
     </section>
 
-    <section class="panel install-banner" id="installBanner">
-      <div>
-        <strong>Install on phone</strong>
-        <div style="color: var(--muted); margin-top: 0.25rem;">
-          On supported browsers, you can add Habit Garden to your home screen and use it offline.
+    <section class="screen" data-screen="history">
+      <article class="card">
+        <p class="eyebrow">History</p>
+        <h2>Last 7 days</h2>
+        <p class="muted">A gentle summary of rhythm, not a heavy dashboard.</p>
+        <div class="history-grid" id="historyGrid" style="margin-top:12px"></div>
+      </article>
+      <article class="card">
+        <div class="stat-grid">
+          <div class="mini"><div class="label">Current streak</div><div class="value" id="overallStreak">0 days</div></div>
+          <div class="mini"><div class="label">Best streak</div><div class="value" id="bestOverallStreak">0 days</div></div>
+          <div class="mini"><div class="label">Weekly consistency</div><div class="value" id="weeklyConsistency">0%</div></div>
+          <div class="mini"><div class="label">Best sleep streak</div><div class="value" id="bestSleepStreak">0</div></div>
+          <div class="mini"><div class="label">Sleep days met</div><div class="value" id="sleepDaysMet">0</div></div>
+          <div class="mini"><div class="label">Best water streak</div><div class="value" id="bestWaterStreak">0</div></div>
+          <div class="mini"><div class="label">Water check-ins met</div><div class="value" id="waterDaysMet">0</div></div>
+          <div class="mini"><div class="label">Best move streak</div><div class="value" id="bestMoveStreak">0</div></div>
+          <div class="mini"><div class="label">Move days met</div><div class="value" id="moveDaysMet">0</div></div>
+          <div class="mini"><div class="label">Best current zone</div><div class="value" id="bestZone">Sleep</div></div>
         </div>
-      </div>
-      <div class="inline-actions">
-        <button class="primary tiny" type="button" id="installButton">Install app</button>
-        <button class="secondary tiny" type="button" id="dismissInstall">Dismiss</button>
+      </article>
+    </section>
+
+    <section class="screen" data-screen="settings">
+      <article class="card">
+        <p class="eyebrow">Settings</p>
+        <h2>Routine and reminders</h2>
+        <p class="muted">Edit goals, reminder timing, and your tone without cluttering Today.</p>
+      </article>
+      <section class="settings-list">
+        <article class="setting-row">
+          <div class="setting-copy"><strong>Routine snapshot</strong><span class="muted" id="routineSnapshot">10:30 PM to 7:00 AM</span></div>
+          <div class="pill" id="goalPill">All three</div>
+        </article>
+        <article class="setting-row">
+          <div class="setting-copy"><strong>Profile and goals</strong><span class="muted" id="profileSummary">Set your basics</span></div>
+          <button class="secondary" id="editProfile" type="button">Edit</button>
+        </article>
+        <article class="setting-row">
+          <div class="setting-copy"><strong>Reminder categories</strong><span class="muted" id="reminderSummary">Wind-down, hydration, movement, and confirmation</span></div>
+          <button class="secondary" id="editReminders" type="button">Edit</button>
+        </article>
+        <article class="setting-row">
+          <div class="setting-copy"><strong>Notification tone</strong><span class="muted">Choose how persistent reminders feel.</span></div>
+          <div class="tone-row">
+            <button class="tone" data-tone="gentle" type="button">Gentle</button>
+            <button class="tone" data-tone="standard" type="button">Standard</button>
+            <button class="tone" data-tone="persistent" type="button">Persistent</button>
+          </div>
+        </article>
+        <article class="setting-row">
+          <div class="setting-copy"><strong>Notifications</strong><span class="muted" id="notifyText">Enable reminders for bedtime, water, movement, and confirmations.</span></div>
+          <button class="primary" id="notifyBtn" type="button">Enable</button>
+        </article>
+      </section>
+    </section>
+
+    <section class="card install" id="installBanner">
+      <div><strong>Install Habit Garden</strong><div class="muted">Add it to your home screen for the cleanest phone-first experience.</div></div>
+      <div class="sheet-actions">
+        <button class="primary" id="installBtn" type="button">Install app</button>
+        <button class="secondary" id="dismissInstall" type="button">Dismiss</button>
       </div>
     </section>
   </main>
 
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="today" type="button">Today</button>
+    <button class="nav-btn" data-tab="garden" type="button">Garden</button>
+    <button class="nav-btn" data-tab="history" type="button">History</button>
+    <button class="nav-btn" data-tab="settings" type="button">Settings</button>
+  </nav>
+  <div class="toast" id="toast"></div>
   <script>
-    const STORAGE_KEY = "habit-garden-state-v1";
-    const weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    const today = new Date();
-    const todayKey = toDateKey(today);
+    const KEY="habit-garden-v3",DAY=86400000,today=new Date(),todayKey=toKey(today);let installPrompt=null,reminderTimers=[],toastTimer=null;
+    const base={profile:{name:"",goal:"all three",wake:"07:00",bed:"22:30",waterGoal:2000,moveGoal:30,hydrationReminder:"10:00",movementReminder:"18:30",hydrationIntervalHours:2,hydrationStart:"09:00",hydrationEnd:"21:00",tone:"gentle",notifications:false,reminders:{windDown:true,hydration:true,movement:true,confirmation:true}},logs:{}};
+    let state=loadState();
 
-    let state = loadState();
-    let selectedHabitId = state.habits[0]?.id ?? null;
-    let deferredInstallPrompt = null;
-    let visibleMonth = {
-      year: today.getFullYear(),
-      month: today.getMonth()
-    };
-
-    const habitForm = document.getElementById("habitForm");
-    const habitNameInput = document.getElementById("habitName");
-    const habitThemeInput = document.getElementById("habitTheme");
-    const habitList = document.getElementById("habitList");
-    const calendarRoot = document.getElementById("calendarRoot");
-    const calendarEyebrow = document.getElementById("calendarEyebrow");
-    const calendarTitle = document.getElementById("calendarTitle");
-    const trackerFooter = document.getElementById("trackerFooter");
-    const installBanner = document.getElementById("installBanner");
-    const installButton = document.getElementById("installButton");
-    const dismissInstall = document.getElementById("dismissInstall");
-
-    function toDateKey(date) {
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, "0");
-      const day = String(date.getDate()).padStart(2, "0");
-      return `${year}-${month}-${day}`;
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { habits: [] };
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.habits)) return { habits: [] };
-        return parsed;
-      } catch {
-        return { habits: [] };
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function createHabit(name, color) {
-      return {
-        id: crypto.randomUUID(),
-        name,
-        color,
-        createdAt: todayKey,
-        completions: {}
+    function toKey(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0")}
+    function byId(id){return document.getElementById(id)}
+    function loadState(){try{const parsed=JSON.parse(localStorage.getItem(KEY)||"null");return parsed?{profile:{...base.profile,...parsed.profile,reminders:{...base.profile.reminders,...(parsed.profile?.reminders||{})}},logs:parsed.logs||{}}:structuredClone(base)}catch{return structuredClone(base)}}
+    function saveState(){localStorage.setItem(KEY,JSON.stringify(state))}
+    function dayLog(key=todayKey){
+      if(!state.logs[key])state.logs[key]={
+        sleep:{bed:"",wake:"",done:false},
+        water:0,
+        move:0,
+        hydrationCheckIns:0,
+        movementCheckIns:0,
+        lastHydrationCheckIn:"",
+        lastMovementCheckIn:""
       };
+      const log=state.logs[key];
+      if(log.hydrationCheckIns==null)log.hydrationCheckIns=log.water>0?1:0;
+      if(log.movementCheckIns==null)log.movementCheckIns=log.move>0?1:0;
+      if(log.lastHydrationCheckIn==null)log.lastHydrationCheckIn="";
+      if(log.lastMovementCheckIn==null)log.lastMovementCheckIn="";
+      return log;
     }
-
-    function getSelectedHabit() {
-      return state.habits.find((habit) => habit.id === selectedHabitId) ?? null;
-    }
-
-    function getMonthLabel(year, month) {
-      return new Date(year, month, 1).toLocaleDateString(undefined, {
-        month: "long",
-        year: "numeric"
-      });
-    }
-
-    function getHabitStats(habit) {
-      const completedDays = Object.keys(habit.completions).filter((key) => habit.completions[key]).sort();
-      let best = 0;
-      let current = 0;
-      let previousDate = null;
-
-      completedDays.forEach((dateKey) => {
-        const currentDate = new Date(dateKey + "T00:00:00");
-        if (!previousDate) {
-          current = 1;
-        } else {
-          const diff = Math.round((currentDate - previousDate) / 86400000);
-          current = diff === 1 ? current + 1 : 1;
+    function mins(time){if(!time)return null;const[h,m]=time.split(":").map(Number);return h*60+m}
+    function timeOffset(time,delta){const n=(mins(time)+delta+1440)%1440;return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
+    function sleepDuration(bed,wake){const b=mins(bed),w=mins(wake);if(b==null||w==null)return 0;let d=w-b;return d<=0?d+1440:d}
+    function sleepScore(log){if(log.sleep.done&&!log.sleep.bed&&!log.sleep.wake)return 100;if(!log.sleep.bed||!log.sleep.wake)return log.sleep.done?80:0;const duration=sleepDuration(log.sleep.bed,log.sleep.wake),tb=mins(state.profile.bed),tw=mins(state.profile.wake),ab=mins(log.sleep.bed),aw=mins(log.sleep.wake),bg=Math.min(Math.abs(ab-tb),1440-Math.abs(ab-tb)),wg=Math.min(Math.abs(aw-tw),1440-Math.abs(aw-tw)),durationScore=Math.max(0,Math.min(100,((duration-300)/180)*100)),timingScore=Math.max(0,100-(bg+wg));return Math.round(Math.max(0,Math.min(100,durationScore*.55+timingScore*.45)))}
+    function completion(key){const log=dayLog(key);return{sleep:sleepScore(log)>=70,water:log.water>=state.profile.waterGoal,move:log.move>=state.profile.moveGoal}}
+    function streak(type){let total=0,cursor=new Date();for(;;){if(!completion(toKey(cursor))[type])break;total++;cursor=new Date(cursor.getTime()-DAY)}return total}
+    function overallStreak(){let total=0,cursor=new Date();for(;;){const c=completion(toKey(cursor));if(!(c.sleep&&c.water&&c.move))break;total++;cursor=new Date(cursor.getTime()-DAY)}return total}
+    function bestStreak(type){
+      const keys=Object.keys(state.logs).sort();
+      let best=0,current=0,prev=null;
+      keys.forEach(key=>{
+        const currentDate=new Date(key+"T00:00:00");
+        const complete=type==="overall"?Object.values(completion(key)).every(Boolean):completion(key)[type];
+        if(!complete){current=0;prev=currentDate;return}
+        if(prev){
+          const diff=Math.round((currentDate-prev)/DAY);
+          current=diff===1?current+1:1;
+        }else{
+          current=1;
         }
-        best = Math.max(best, current);
-        previousDate = currentDate;
+        best=Math.max(best,current);
+        prev=currentDate;
       });
+      return best;
+    }
+    function percent(value,goal){return Math.max(0,Math.min(100,Math.round((value/goal)*100||0)))}
+    function zoneMood(p){return p>=100?"Thriving":p>=70?"Lush":p>=40?"Growing":"Quiet"}
+    function relativeTimeLabel(time){
+      if(!time)return "";
+      const [h,m]=time.split(":").map(Number);
+      const now=new Date();
+      const then=new Date();
+      then.setHours(h,m,0,0);
+      let diff=Math.round((now-then)/60000);
+      if(diff<0)diff+=1440;
+      if(diff<60)return diff<=1?"Last check-in just now":"Last check-in "+diff+" min ago";
+      const hours=Math.round(diff/60);
+      return "Last check-in "+hours+" hour"+(hours===1?"":"s")+" ago";
+    }
+    function setText(id,text){byId(id).textContent=text}
+    function setFill(id,p){byId(id).style.width=p+"%"}
+    function setRing(id,p){const el=byId(id);el.style.setProperty("--p",p);el.querySelector("strong").textContent=p+"%"}
+    function pulseZone(id){const el=byId(id);el.classList.remove("zone-burst");void el.offsetWidth;el.classList.add("zone-burst")}
+    function react(){if(navigator.vibrate)navigator.vibrate(18)}
+    function toast(message){
+      const el=byId("toast");
+      el.textContent=message;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer=setTimeout(()=>el.classList.remove("show"),1400);
+    }
+    function formatTime(time){const [h,m]=time.split(":").map(Number),date=new Date();date.setHours(h,m,0,0);return date.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}
+    function formatTimeRange(bed,wake){return formatTime(bed)+" to "+formatTime(wake)}
+    function escapeHtml(value){return String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;")}
 
-      let streak = 0;
-      let cursor = new Date();
-      while (habit.completions[toDateKey(cursor)]) {
-        streak += 1;
-        cursor.setDate(cursor.getDate() - 1);
+    function renderScene(id,count,type){
+      const scene=byId(id);
+      scene.querySelectorAll(".sprite").forEach(n=>n.remove());
+      for(let i=0;i<Math.max(1,count);i++){
+        const node=document.createElement("div");
+        node.className="sprite "+type;
+        node.style.left=10+i*18+"%";
+        node.style.opacity=Math.min(1,.24+count*.12);
+        if(type==="star")node.style.top=16+i%3*12+"px";
+        scene.appendChild(node);
       }
-
-      return {
-        total: completedDays.length,
-        best,
-        streak
-      };
     }
 
-    function renderSummary() {
-      const bestStreak = state.habits.reduce((max, habit) => Math.max(max, getHabitStats(habit).best), 0);
-      const doneToday = state.habits.filter((habit) => habit.completions[todayKey]).length;
-
-      document.getElementById("habitCount").textContent = String(state.habits.length);
-      document.getElementById("bestStreak").textContent = `${bestStreak} day${bestStreak === 1 ? "" : "s"}`;
-      document.getElementById("doneToday").textContent = String(doneToday);
+    function upcomingReminders(){
+      const list=[
+        {label:"Wind down",time:timeOffset(state.profile.bed,-45)},
+        {label:"Hydration",time:state.profile.hydrationStart},
+        {label:"Movement",time:state.profile.movementReminder},
+        {label:"Wake-up",time:state.profile.wake}
+      ].map(item=>({...item,m:mins(item.time)}));
+      const nowMin=today.getHours()*60+today.getMinutes();
+      return list.filter(item=>item.m>=nowMin).sort((a,b)=>a.m-b.m);
     }
 
-    function renderHabitList() {
-      habitList.innerHTML = "";
+    function renderToday(){
+      const log=dayLog();
+      const sleepPct=sleepScore(log),waterPct=percent(log.water,state.profile.waterGoal),movePct=percent(log.move,state.profile.moveGoal);
+      const c=completion(todayKey),doneCount=[c.sleep,c.water,c.move].filter(Boolean).length;
+      const next=upcomingReminders()[0];
+      setText("greetingText",today.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}));
+      setText("titleText",state.profile.name?"Hello, "+state.profile.name:"Habit Garden");
+      setText("summaryText",doneCount+" of 3 habits active today.");
+      setText("nextReminder",next?"Next reminder: "+next.label+" at "+next.time:"Next reminder: none");
+      setText("sleepSub",formatTimeRange(state.profile.bed,state.profile.wake));
+      setText("sleepBadge",c.sleep?"Logged":"Tonight pending");
+      setText("sleepMainValue",c.sleep?"Logged":"Confirm tonight");
+      setFill("sleepFill",sleepPct);
+      const hydrationStatus=log.hydrationCheckIns>0?"Logged today":"Not checked in yet";
+      setText("waterBadge",hydrationStatus);
+      setText("waterMainValue",hydrationStatus);
+      setText("waterMeta",log.lastHydrationCheckIn?relativeTimeLabel(log.lastHydrationCheckIn):"Small sips count.");
+      setFill("waterFill",waterPct);
+      const movementComplete=log.move>=state.profile.moveGoal;
+      const movementStatus=movementComplete?"Completed today":log.movementCheckIns>0?"In progress":"Not completed yet";
+      setText("moveBadge",movementStatus);
+      setText("moveMainValue",movementComplete?state.profile.moveGoal+" minutes completed today":"Have you done "+state.profile.moveGoal+" minutes of physical activity today?");
+      setText("moveMeta",log.lastMovementCheckIn?relativeTimeLabel(log.lastMovementCheckIn):"A short walk still counts toward your "+state.profile.moveGoal+" minutes.");
+      setFill("moveFill",movePct);
+    }
 
-      if (!state.habits.length) {
-        const empty = document.createElement("div");
-        empty.className = "empty-state";
-        empty.textContent = "No habits yet. Add one on the left, or load sample habits to see the calendar come alive.";
-        habitList.appendChild(empty);
-        return;
+    function renderGarden(){
+      const log=dayLog();
+      const sleepPct=sleepScore(log),waterPct=percent(log.water,state.profile.waterGoal),movePct=percent(log.move,state.profile.moveGoal);
+      const overall=Math.round((sleepPct+waterPct+movePct)/3);
+      setText("sleepMood",zoneMood(sleepPct));setText("waterMood",zoneMood(waterPct));setText("moveMood",zoneMood(movePct));
+      setText("gardenHealthPill","Overall garden health: "+overall+"%");
+      setRing("sleepRing",sleepPct);setRing("waterRing",waterPct);setRing("moveRing",movePct);
+      renderScene("sleepScene",Math.round(sleepPct/20),"star");
+      renderScene("waterScene",Math.round(waterPct/18),"drop");
+      renderScene("moveScene",Math.round(movePct/18),"leaf");
+    }
+
+    function renderHistory(){
+      const root=byId("historyGrid");root.innerHTML="";
+      let sleepDays=0,waterDays=0,moveDays=0,allDone=0;
+      for(let i=6;i>=0;i--){
+        const date=new Date(today.getTime()-i*DAY),key=toKey(date),c=completion(key);
+        if(c.sleep)sleepDays++;if(c.water)waterDays++;if(c.move)moveDays++;if(c.sleep&&c.water&&c.move)allDone++;
+        const card=document.createElement("article");
+        card.className="day";
+        card.innerHTML='<div class="muted">'+date.toLocaleDateString(undefined,{weekday:"short"})+'</div><strong>'+date.getDate()+'</strong><div class="dots"><span class="dot '+(c.sleep?"on sleep":"")+'"></span><span class="dot '+(c.water?"on water":"")+'"></span><span class="dot '+(c.move?"on move":"")+'"></span></div>';
+        root.appendChild(card);
       }
-
-      state.habits.forEach((habit) => {
-        const stats = getHabitStats(habit);
-        const item = document.createElement("article");
-        item.className = "habit-item" + (habit.id === selectedHabitId ? " active" : "");
-        item.style.borderLeft = `6px solid ${habit.color}`;
-        item.innerHTML = `
-          <div class="habit-name-row">
-            <strong>${escapeHtml(habit.name)}</strong>
-            <span class="pill">${stats.streak} day streak</span>
-          </div>
-          <div class="habit-meta">${stats.total} completions • best streak ${stats.best}</div>
-          <div class="inline-actions" style="margin-top:0.7rem;">
-            <button class="secondary tiny" type="button" data-action="select">Open</button>
-            <button class="secondary tiny" type="button" data-action="toggle-today">Toggle today</button>
-            <button class="secondary tiny" type="button" data-action="delete">Delete</button>
-          </div>
-        `;
-
-        item.addEventListener("click", () => {
-          selectedHabitId = habit.id;
-          renderAll();
-        });
-
-        item.querySelector('[data-action="select"]').addEventListener("click", (event) => {
-          event.stopPropagation();
-          selectedHabitId = habit.id;
-          renderAll();
-        });
-
-        item.querySelector('[data-action="toggle-today"]').addEventListener("click", (event) => {
-          event.stopPropagation();
-          toggleCompletion(habit.id, todayKey);
-        });
-
-        item.querySelector('[data-action="delete"]').addEventListener("click", (event) => {
-          event.stopPropagation();
-          state.habits = state.habits.filter((entry) => entry.id !== habit.id);
-          if (selectedHabitId === habit.id) {
-            selectedHabitId = state.habits[0]?.id ?? null;
-          }
-          saveState();
-          renderAll();
-        });
-
-        habitList.appendChild(item);
-      });
+      setText("overallStreak",overallStreak()+" days");
+      setText("bestOverallStreak",bestStreak("overall")+" days");
+      setText("weeklyConsistency",Math.round((allDone/7)*100)+"%");
+      setText("bestSleepStreak",String(bestStreak("sleep")));
+      setText("sleepDaysMet",String(sleepDays));
+      setText("bestWaterStreak",String(bestStreak("water")));
+      setText("waterDaysMet",String(waterDays));
+      setText("bestMoveStreak",String(bestStreak("move")));
+      setText("moveDaysMet",String(moveDays));
+      const best=[["Sleep",sleepDays],["Hydration",waterDays],["Movement",moveDays]].sort((a,b)=>b[1]-a[1])[0][0];
+      setText("bestZone",best);
     }
 
-    function renderCalendar() {
-      const habit = getSelectedHabit();
-      calendarRoot.innerHTML = "";
-      trackerFooter.innerHTML = "";
-
-      if (!habit) {
-        calendarEyebrow.textContent = "No habit selected";
-        calendarTitle.textContent = "Choose a habit to start tracking";
-
-        const empty = document.createElement("div");
-        empty.className = "empty-state";
-        empty.textContent = "Select a habit from the list or add a new one. Then click calendar days to mark your progress.";
-        calendarRoot.appendChild(empty);
-        return;
-      }
-
-      const stats = getHabitStats(habit);
-      const monthLabel = getMonthLabel(visibleMonth.year, visibleMonth.month);
-      calendarEyebrow.textContent = monthLabel;
-      calendarTitle.textContent = habit.name;
-      calendarTitle.style.color = habit.color;
-
-      const calendar = document.createElement("div");
-      calendar.className = "calendar";
-
-      const weekdayRow = document.createElement("div");
-      weekdayRow.className = "weekday-row";
-      weekdayLabels.forEach((label) => {
-        const el = document.createElement("div");
-        el.className = "weekday";
-        el.textContent = label;
-        weekdayRow.appendChild(el);
-      });
-      calendar.appendChild(weekdayRow);
-
-      const grid = document.createElement("div");
-      grid.className = "days-grid";
-
-      const firstDay = new Date(visibleMonth.year, visibleMonth.month, 1);
-      const startOffset = firstDay.getDay();
-      const gridStart = new Date(firstDay);
-      gridStart.setDate(firstDay.getDate() - startOffset);
-
-      for (let i = 0; i < 42; i += 1) {
-        const date = new Date(gridStart);
-        date.setDate(gridStart.getDate() + i);
-        const dateKey = toDateKey(date);
-        const inMonth = date.getMonth() === visibleMonth.month;
-        const isCompleted = Boolean(habit.completions[dateKey]);
-        const isToday = dateKey === todayKey;
-
-        const day = document.createElement("button");
-        day.type = "button";
-        day.className = "day clickable";
-        if (!inMonth) day.classList.add("outside");
-        if (isCompleted) day.classList.add("completed");
-        if (isToday) day.classList.add("today");
-        day.innerHTML = `
-          <span class="day-num">${date.getDate()}</span>
-          <span class="day-mark"></span>
-        `;
-        day.addEventListener("click", () => toggleCompletion(habit.id, dateKey));
-        if (isCompleted) {
-          day.style.borderColor = habit.color;
-          day.style.background = `linear-gradient(180deg, ${hexToRgba(habit.color, 0.35)}, ${hexToRgba(habit.color, 0.18)})`;
-        }
-        grid.appendChild(day);
-      }
-
-      calendar.appendChild(grid);
-      calendarRoot.appendChild(calendar);
-
-      trackerFooter.innerHTML = `
-        <span>Current streak: <strong>${stats.streak} day${stats.streak === 1 ? "" : "s"}</strong></span>
-        <span>Best streak: <strong>${stats.best} day${stats.best === 1 ? "" : "s"}</strong></span>
-        <span>Total completions: <strong>${stats.total}</strong></span>
-      `;
+    function renderSettings(){
+      setText("profileSummary",state.profile.goal+" / "+formatTimeRange(state.profile.bed,state.profile.wake)+" / "+state.profile.waterGoal+" mL / "+state.profile.moveGoal+" min");
+      setText("routineSnapshot","Sleep target "+formatTimeRange(state.profile.bed,state.profile.wake)+" / water check-in every "+state.profile.hydrationIntervalHours+" hours from "+formatTime(state.profile.hydrationStart)+" to "+formatTime(state.profile.hydrationEnd)+" / movement reminder at "+formatTime(state.profile.movementReminder)+" if "+state.profile.moveGoal+"-minute goal is not completed");
+      setText("goalPill",capitalize(state.profile.goal));
+      setText("reminderSummary",Object.entries(state.profile.reminders).filter(([,on])=>on).map(([key])=>prettyReminder(key)).join(", "));
+      document.querySelectorAll(".tone").forEach(btn=>btn.classList.toggle("active",btn.dataset.tone===state.profile.tone));
+      if(!("Notification" in window)){setText("notifyText","This browser does not support notifications.");return}
+      if(Notification.permission==="granted"){setText("notifyText","Notifications are enabled for this browser session.");return}
+      if(Notification.permission==="denied"){setText("notifyText","Notifications are blocked. You can re-enable them in browser settings.");return}
+      setText("notifyText","Enable reminders for bedtime, water, movement, and confirmation prompts.");
     }
 
-    function toggleCompletion(habitId, dateKey) {
-      const habit = state.habits.find((entry) => entry.id === habitId);
-      if (!habit) return;
-      if (habit.completions[dateKey]) {
-        delete habit.completions[dateKey];
-      } else {
-        habit.completions[dateKey] = true;
-      }
-      saveState();
-      renderAll();
+    function renderAll(){renderToday();renderGarden();renderHistory();renderSettings()}
+    function switchTab(tab){
+      document.querySelectorAll(".screen").forEach(screen=>screen.classList.toggle("active",screen.dataset.screen===tab));
+      document.querySelectorAll(".nav-btn").forEach(btn=>btn.classList.toggle("active",btn.dataset.tab===tab));
     }
 
-    function renderAll() {
-      renderSummary();
-      renderHabitList();
-      renderCalendar();
+    function openSheet(title,bodyHtml){
+      byId("sheet").innerHTML='<p class="eyebrow">Quick action</p><h2>'+title+'</h2>'+bodyHtml;
+      byId("sheetOverlay").classList.add("show");
+      document.body.classList.add("lock");
+    }
+    function closeSheet(){byId("sheetOverlay").classList.remove("show");document.body.classList.remove("lock")}
+
+    function hydrationCheckIn(amount=250,label="Hydration logged"){
+      const log=dayLog();
+      log.hydrationCheckIns+=1;
+      log.lastHydrationCheckIn=new Date().toTimeString().slice(0,5);
+      if(amount)log.water+=amount;
+      saveState();renderAll();pulseZone("waterScene");react();toast(label);
+    }
+    function movementCheckIn(amount=5,label="Movement logged"){
+      const log=dayLog();
+      log.movementCheckIns+=1;
+      log.lastMovementCheckIn=new Date().toTimeString().slice(0,5);
+      if(amount)log.move+=amount;
+      saveState();renderAll();pulseZone("moveScene");react();toast(label);
+    }
+    function markSleepQuick(){const log=dayLog();log.sleep.done=true;if(!log.sleep.bed)log.sleep.bed=state.profile.bed;if(!log.sleep.wake)log.sleep.wake=state.profile.wake;saveState();renderAll();pulseZone("sleepScene");react();toast("Sleep confirmed")}
+    function capitalize(value){return value.charAt(0).toUpperCase()+value.slice(1)}
+    function prettyReminder(key){return key==="windDown"?"Wind-down":key==="hydration"?"Hydration":key==="movement"?"Movement":key==="dailyPrompts"?"Daily prompts":"Sleep confirmation"}
+
+    function msUntil(time){
+      const total=mins(time);if(total==null)return null;
+      const now=new Date(),target=new Date();
+      target.setHours(Math.floor(total/60),total%60,0,0);
+      const delay=target.getTime()-now.getTime();
+      return delay>0?delay:null;
     }
 
-    function hexToRgba(hex, alpha) {
-      const clean = hex.replace("#", "");
-      const bigint = Number.parseInt(clean, 16);
-      const r = (bigint >> 16) & 255;
-      const g = (bigint >> 8) & 255;
-      const b = bigint & 255;
-      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-    }
-
-    function escapeHtml(value) {
-      return value
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
-    }
-
-    habitForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const name = habitNameInput.value.trim();
-      if (!name) return;
-
-      const habit = createHabit(name, habitThemeInput.value);
-      state.habits.unshift(habit);
-      selectedHabitId = habit.id;
-      habitForm.reset();
-      habitThemeInput.value = "#2c8c6b";
-      saveState();
-      renderAll();
-    });
-
-    document.getElementById("seedHabits").addEventListener("click", () => {
-      if (state.habits.length) return;
-
-      const samples = [
-        createHabit("Morning walk", "#2c8c6b"),
-        createHabit("Read 20 minutes", "#d17a3b"),
-        createHabit("Practice piano", "#5b7fc7")
+    function scheduleSessionReminders(){
+      while(reminderTimers.length)clearTimeout(reminderTimers.pop());
+      if(!state.profile.notifications||!("Notification" in window)||Notification.permission!=="granted")return;
+      const reminders=[
+        {title:"Time to wind down.",body:"Ready to start tonight's sleep routine?",time:timeOffset(state.profile.bed,-45),enabled:state.profile.reminders.windDown},
+        {title:"Did you drink water?",body:"Quick water check-in.",time:state.profile.hydrationStart,enabled:state.profile.reminders.hydration},
+        {title:"Have you done "+state.profile.moveGoal+" minutes of physical activity today?",body:"A short walk still counts toward your "+state.profile.moveGoal+" minutes.",time:state.profile.movementReminder,enabled:state.profile.reminders.movement},
+        {title:"Did you sleep on schedule?",body:"Want to confirm last night's sleep?",time:state.profile.wake,enabled:state.profile.reminders.confirmation}
       ];
+      reminders.forEach(reminder=>{
+        if(!reminder.enabled)return;
+        if(reminder.title==="Did you drink water?"){
+          const log=dayLog();
+          const nowMinutes=new Date().getHours()*60+new Date().getMinutes();
+          const startMinutes=mins(state.profile.hydrationStart);
+          const endMinutes=mins(state.profile.hydrationEnd);
+          if(nowMinutes<startMinutes||nowMinutes>endMinutes)return;
+          if(log.lastHydrationCheckIn){
+            const elapsed=Math.round((new Date()-timeToday(log.lastHydrationCheckIn))/60000);
+            if(elapsed<state.profile.hydrationIntervalHours*60)return;
+          }
+        }
+        if(reminder.title.startsWith("Have you done")&&dayLog().move>=state.profile.moveGoal)return;
+        if(reminder.title.startsWith("Have you done")&&dayLog().movementCheckIns>0&&state.profile.tone!=="persistent")return;
+        const delay=msUntil(reminder.time);
+        if(delay)reminderTimers.push(setTimeout(()=>new Notification(reminder.title,{body:reminder.body,icon:"icon.svg",badge:"icon.svg"}),delay));
+      });
+    }
+    function timeToday(time){
+      const [h,m]=time.split(":").map(Number);
+      const date=new Date();
+      date.setHours(h,m,0,0);
+      return date;
+    }
 
-      samples[0].completions[todayKey] = true;
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      samples[0].completions[toDateKey(yesterday)] = true;
-      samples[1].completions[toDateKey(yesterday)] = true;
+    function buildReminderSheet(){
+      openSheet("Reminder settings",`
+        <p class="muted">Choose which gentle prompts Habit Garden should prepare for this device.</p>
+        <div class="sheet-grid">
+          ${["windDown","hydration","movement","confirmation"].map(key=>`
+            <button class="secondary full reminder-toggle" data-reminder="${key}" type="button">${state.profile.reminders[key]?"On":"Off"} - ${prettyReminder(key)}</button>
+          `).join("")}
+          <div class="grid2">
+            <div class="field"><label class="label" for="hydrationInterval">Hydration frequency</label><select id="hydrationInterval"><option value="2" ${state.profile.hydrationIntervalHours===2?"selected":""}>Every 2 hours</option><option value="3" ${state.profile.hydrationIntervalHours===3?"selected":""}>Every 3 hours</option><option value="4" ${state.profile.hydrationIntervalHours===4?"selected":""}>Every 4 hours</option></select></div>
+            <div class="field"><label class="label" for="movementReminderTime">Movement reminder</label><input id="movementReminderTime" type="time" value="${state.profile.movementReminder}"></div>
+            <div class="field"><label class="label" for="hydrationStart">Hydration starts</label><input id="hydrationStart" type="time" value="${state.profile.hydrationStart}"></div>
+            <div class="field"><label class="label" for="hydrationEnd">Hydration ends</label><input id="hydrationEnd" type="time" value="${state.profile.hydrationEnd}"></div>
+          </div>
+          <div class="sheet-actions">
+            <button class="primary" id="saveReminderSheet" type="button">Save reminder settings</button>
+            <button class="secondary" id="closeReminderSheet" type="button">Close</button>
+          </div>
+        </div>
+      `);
+      document.querySelectorAll(".reminder-toggle").forEach(btn=>btn.addEventListener("click",()=>{
+        const key=btn.dataset.reminder;
+        state.profile.reminders[key]=!state.profile.reminders[key];
+        saveState();
+        buildReminderSheet();
+        renderSettings();
+        scheduleSessionReminders();
+      }));
+      byId("saveReminderSheet").addEventListener("click",()=>{
+        state.profile.hydrationIntervalHours=Number(byId("hydrationInterval").value);
+        state.profile.movementReminder=byId("movementReminderTime").value;
+        state.profile.hydrationStart=byId("hydrationStart").value;
+        state.profile.hydrationEnd=byId("hydrationEnd").value;
+        state.profile.hydrationReminder=byId("hydrationStart").value;
+        saveState();
+        renderAll();
+        scheduleSessionReminders();
+        closeSheet();
+        toast("Reminder settings updated");
+      });
+      byId("closeReminderSheet").addEventListener("click",closeSheet);
+    }
 
-      state.habits = samples;
-      selectedHabitId = samples[0].id;
-      saveState();
-      renderAll();
-    });
-
-    document.getElementById("prevMonth").addEventListener("click", () => {
-      visibleMonth.month -= 1;
-      if (visibleMonth.month < 0) {
-        visibleMonth.month = 11;
-        visibleMonth.year -= 1;
-      }
-      renderCalendar();
-    });
-
-    document.getElementById("nextMonth").addEventListener("click", () => {
-      visibleMonth.month += 1;
-      if (visibleMonth.month > 11) {
-        visibleMonth.month = 0;
-        visibleMonth.year += 1;
-      }
-      renderCalendar();
-    });
-
-    window.addEventListener("beforeinstallprompt", (event) => {
-      event.preventDefault();
-      deferredInstallPrompt = event;
-      installBanner.classList.add("show");
-    });
-
-    installButton.addEventListener("click", async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      installBanner.classList.remove("show");
-    });
-
-    dismissInstall.addEventListener("click", () => {
-      installBanner.classList.remove("show");
-    });
-
-    if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+    function buildProfileSheet(){
+      openSheet("Edit routine",`
+        <p class="muted">Keep setup practical. Most daily logging should stay one-tap.</p>
+        <form id="profileForm" class="sheet-grid">
+          <div class="grid2">
+            <div class="field"><label class="label" for="name">Preferred name</label><input id="name" name="name" value="${escapeHtml(state.profile.name)}" required></div>
+            <div class="field"><label class="label" for="goal">Main goal</label>
+              <select id="goal" name="goal">
+                ${["all three","sleep better","drink more water","move more"].map(option=>`<option ${state.profile.goal===option?"selected":""}>${option}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field"><label class="label" for="wake">Wake time</label><input id="wake" name="wake" type="time" value="${state.profile.wake}" required></div>
+            <div class="field"><label class="label" for="bed">Bedtime</label><input id="bed" name="bed" type="time" value="${state.profile.bed}" required></div>
+            <div class="field"><label class="label" for="waterGoal">Water goal (mL)</label><input id="waterGoal" name="waterGoal" type="number" min="250" step="250" value="${state.profile.waterGoal}" required></div>
+            <div class="field"><label class="label" for="moveGoal">Movement goal (min)</label><input id="moveGoal" name="moveGoal" type="number" min="5" step="5" value="${state.profile.moveGoal}" required></div>
+            <div class="field"><label class="label" for="hydrationReminder">Hydration reminder</label><input id="hydrationReminder" name="hydrationReminder" type="time" value="${state.profile.hydrationReminder}" required></div>
+            <div class="field"><label class="label" for="movementReminder">Movement reminder</label><input id="movementReminder" name="movementReminder" type="time" value="${state.profile.movementReminder}" required></div>
+          </div>
+          <div class="sheet-actions">
+            <button class="secondary" type="button" id="closeSheetBtn">Cancel</button>
+            <button class="primary" type="submit">Save routine</button>
+          </div>
+        </form>
+      `);
+      byId("closeSheetBtn").addEventListener("click",closeSheet);
+      byId("profileForm").addEventListener("submit",event=>{
+        event.preventDefault();
+        const data=new FormData(event.target);
+        state.profile.name=data.get("name").trim();
+        state.profile.goal=data.get("goal");
+        state.profile.wake=data.get("wake");
+        state.profile.bed=data.get("bed");
+        state.profile.waterGoal=Number(data.get("waterGoal"));
+        state.profile.moveGoal=Number(data.get("moveGoal"));
+        state.profile.hydrationReminder=data.get("hydrationReminder");
+        state.profile.movementReminder=data.get("movementReminder");
+        saveState();
+        closeSheet();
+        renderAll();
+        scheduleSessionReminders();
+        toast("Routine updated");
       });
     }
 
+    function buildSleepSheet(){
+      openSheet("Sleep",`
+        <p class="muted">Use the fastest option first. Adjust only when you need to.</p>
+        <div class="sheet-grid">
+          <button class="primary full" id="sleepOnSchedule" type="button">Slept on schedule</button>
+          <button class="secondary full" id="sleepStartNow" type="button">Starting now</button>
+          <div class="grid2">
+            <div class="field"><label class="label" for="sleepBed">Adjust bedtime</label><input id="sleepBed" type="time" value="${dayLog().sleep.bed || state.profile.bed}"></div>
+            <div class="field"><label class="label" for="sleepWake">Adjust wake time</label><input id="sleepWake" type="time" value="${dayLog().sleep.wake || state.profile.wake}"></div>
+          </div>
+          <div class="sheet-actions">
+            <button class="secondary" id="sleepCancel" type="button">Cancel</button>
+            <button class="primary" id="sleepSaveAdjust" type="button">Save adjustment</button>
+          </div>
+        </div>
+      `);
+      byId("sleepOnSchedule").addEventListener("click",()=>{markSleepQuick();closeSheet()});
+      byId("sleepStartNow").addEventListener("click",()=>{const log=dayLog();log.sleep.bed=new Date().toTimeString().slice(0,5);log.sleep.done=false;saveState();renderAll();closeSheet()});
+      byId("sleepCancel").addEventListener("click",closeSheet);
+      byId("sleepSaveAdjust").addEventListener("click",()=>{
+        const log=dayLog();
+        log.sleep.bed=byId("sleepBed").value;
+        log.sleep.wake=byId("sleepWake").value;
+        log.sleep.done=Boolean(log.sleep.bed&&log.sleep.wake);
+        saveState();
+        renderAll();
+        closeSheet();
+        pulseZone("sleepScene");
+        react();
+        toast("Sleep adjusted");
+      });
+    }
+
+    function buildWaterSheet(){
+      openSheet("Hydration",`
+        <p class="muted">Check in first. Exact amounts are optional detail.</p>
+        <div class="sheet-grid">
+          <div class="sheet-grid">
+            <button class="primary full" data-water-checkin="250" data-water-label="Water check-in saved" type="button">I had water</button>
+            <button class="secondary full" data-water-checkin="150" data-water-label="Small amount logged" type="button">Small amount</button>
+            <button class="secondary full" data-water-checkin="300" data-water-label="Medium amount logged" type="button">Medium amount</button>
+            <button class="secondary full" data-water-checkin="500" data-water-label="Large amount logged" type="button">Large amount</button>
+          </div>
+          <div class="grid2">
+            <div class="field"><label class="label" for="customWater">Exact amount</label><input id="customWater" type="number" min="50" step="50" placeholder="300"></div>
+            <div class="field"><label class="label" for="newWaterGoal">Edit goal</label><input id="newWaterGoal" type="number" min="250" step="250" value="${state.profile.waterGoal}"></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label class="label" for="hydrationReminderSheet">Reminder starts</label><input id="hydrationReminderSheet" type="time" value="${state.profile.hydrationStart}"></div>
+            <div class="field"><label class="label">&nbsp;</label><button class="secondary full" id="undoWater" type="button">Undo last log</button></div>
+          </div>
+          <div class="sheet-actions">
+            <button class="primary" id="saveWaterSheet" type="button">Save changes</button>
+          </div>
+        </div>
+      `);
+      document.querySelectorAll("[data-water-checkin]").forEach(btn=>btn.addEventListener("click",()=>{hydrationCheckIn(Number(btn.dataset.waterCheckin),btn.dataset.waterLabel);closeSheet()}));
+      byId("undoWater").addEventListener("click",()=>{const log=dayLog();log.water=Math.max(0,log.water-250);log.hydrationCheckIns=Math.max(0,log.hydrationCheckIns-1);saveState();renderAll();closeSheet();toast("Last water log removed")});
+      byId("saveWaterSheet").addEventListener("click",()=>{
+        const amount=Number(byId("customWater").value||0);
+        if(amount)hydrationCheckIn(amount,"Exact amount logged");
+        state.profile.waterGoal=Number(byId("newWaterGoal").value);
+        state.profile.hydrationStart=byId("hydrationReminderSheet").value;
+        state.profile.hydrationReminder=byId("hydrationReminderSheet").value;
+        saveState();
+        renderAll();
+        scheduleSessionReminders();
+        closeSheet();
+        toast("Hydration settings updated");
+      });
+    }
+
+    function buildMoveSheet(){
+      openSheet("Movement",`
+        <p class="muted">Physical activity can be a walk, stretch, or workout.</p>
+        <div class="sheet-grid">
+          <div class="sheet-grid">
+            <button class="primary full" data-move-checkin="${state.profile.moveGoal}" data-move-label="${state.profile.moveGoal}-minute goal completed" type="button">Yes, I did</button>
+            <button class="secondary full" data-move-checkin="10" data-move-label="10-minute walk logged" type="button">10-minute walk</button>
+            <button class="secondary full" data-move-checkin="15" data-move-label="15-minute walk logged" type="button">15-minute walk</button>
+            <button class="secondary full" data-move-checkin="8" data-move-label="Stretch logged" type="button">Stretch</button>
+            <button class="secondary full" data-move-checkin="25" data-move-label="Workout logged" type="button">Workout</button>
+          </div>
+          <div class="grid2">
+            <div class="field"><label class="label" for="customMove">Custom minutes</label><input id="customMove" type="number" min="1" step="1" placeholder="15"></div>
+            <div class="field"><label class="label" for="newMoveGoal">Daily goal</label><input id="newMoveGoal" type="number" min="5" step="5" value="${state.profile.moveGoal}"></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label class="label" for="movementReminderSheet">Reminder time</label><input id="movementReminderSheet" type="time" value="${state.profile.movementReminder}"></div>
+            <div class="field"><label class="label">&nbsp;</label><button class="primary full" id="saveMoveSheet" type="button">Save changes</button></div>
+          </div>
+        </div>
+      `);
+      document.querySelectorAll("[data-move-checkin]").forEach(btn=>btn.addEventListener("click",()=>{movementCheckIn(Number(btn.dataset.moveCheckin),btn.dataset.moveLabel);closeSheet()}));
+      byId("saveMoveSheet").addEventListener("click",()=>{
+        const amount=Number(byId("customMove").value||0);
+        if(amount)movementCheckIn(amount,"Custom movement logged");
+        state.profile.moveGoal=Number(byId("newMoveGoal").value);
+        state.profile.movementReminder=byId("movementReminderSheet").value;
+        saveState();
+        renderAll();
+        scheduleSessionReminders();
+        closeSheet();
+        toast("Movement settings updated");
+      });
+    }
+
+    byId("sleepPrimary").addEventListener("click",buildSleepSheet);
+    byId("sleepMore").addEventListener("click",buildSleepSheet);
+    byId("waterCheckIn").addEventListener("click",()=>hydrationCheckIn(250,"Water check-in saved"));
+    byId("waterMore").addEventListener("click",buildWaterSheet);
+    byId("moveCheckIn").addEventListener("click",()=>movementCheckIn(state.profile.moveGoal,state.profile.moveGoal+"-minute goal completed"));
+    byId("moveMore").addEventListener("click",buildMoveSheet);
+    byId("editProfile").addEventListener("click",buildProfileSheet);
+    byId("editReminders").addEventListener("click",buildReminderSheet);
+    byId("sheetOverlay").addEventListener("click",event=>{if(event.target===byId("sheetOverlay"))closeSheet()});
+    document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",()=>switchTab(btn.dataset.tab)));
+    document.querySelectorAll(".tone").forEach(btn=>btn.addEventListener("click",()=>{state.profile.tone=btn.dataset.tone;saveState();renderSettings()}));
+    byId("notifyBtn").addEventListener("click",async()=>{
+      if(!("Notification" in window)){renderSettings();return}
+      const permission=await Notification.requestPermission();
+      state.profile.notifications=permission==="granted";
+      saveState();
+      renderSettings();
+      scheduleSessionReminders();
+    });
+    window.addEventListener("beforeinstallprompt",event=>{
+      event.preventDefault();
+      installPrompt=event;
+      byId("installBanner").classList.add("show");
+    });
+    byId("installBtn").addEventListener("click",async()=>{
+      if(!installPrompt)return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt=null;
+      byId("installBanner").classList.remove("show");
+    });
+    byId("dismissInstall").addEventListener("click",()=>byId("installBanner").classList.remove("show"));
+    if("serviceWorker" in navigator&&location.protocol!=="file:"){addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
     renderAll();
+    scheduleSessionReminders();
+    if(!state.profile.name)buildProfileSheet();
   </script>
 </body>
 </html>

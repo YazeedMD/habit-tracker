@@ -1,7 +1,7 @@
 {
   "name": "Habit Garden",
   "short_name": "Habit Garden",
-  "description": "A simple, installable habit tracker with streaks and a calendar view.",
+  "description": "A calm mobile habit app for sleep, hydration, and movement.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f6f3ea",

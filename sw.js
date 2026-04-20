@@ -1,4 +1,4 @@
-const CACHE_NAME = "habit-garden-v1";
+const CACHE_NAME = "habit-garden-v6";
 const APP_ASSETS = [
   "./",
   "./index.html",
